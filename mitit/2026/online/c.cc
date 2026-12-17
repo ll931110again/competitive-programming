@@ -1,5 +1,4 @@
-// #include <bits/stdc++.h>
-#include <iostream>
+#include <bits/stdc++.h>
 #define maxn 3005
 using i64 = long long;
 using namespace std;
@@ -34,14 +33,15 @@ bool solve() {
         while (pos >= 0 && (items[i].position == items[pos].position || items[i].position - d * s <= items[pos].position - d * items[pos].speed)) {
           pos--;
         }
+        reachable[i][j] = pos + 1;
       } else {
         // moving right
         pos = i + 1;
         while (pos < n && (items[i].position == items[pos].position || items[i].position + d * s >= items[pos].position + d * items[pos].speed)) {
           pos++;
         }
+        reachable[i][j] = pos - 1;
       }
-      reachable[i][j] = pos;
     }
   }
 
@@ -53,12 +53,12 @@ bool solve() {
         dp[i][0] = min(dp[i][0], dp[z][0] + 1);
       }
 
-      if (items[i].position - items[z].position <= d * s) {
+      if (reachable[z][1] + 1 >= reachable[i][0]) {
         dp[i][0] = min(dp[i][0], dp[z][1] + 1);
       }
     }
 
-    dp[i][1] = n + 1;
+    dp[i][1] = dp[i - 1][0] + 1;
     for (int z = i - 1; z >= 0; z--) {
       if (reachable[z][1] <= i) {
         dp[i][1] = min(dp[i][1], dp[z][1] + 1);
@@ -70,7 +70,7 @@ bool solve() {
     return true;
   }
   for (int i = 0; i < n; i++) {
-    if (reachable[i][1] >= n && dp[i][1] <= k) {
+    if (reachable[i][1] >= n - 1 && dp[i][1] <= k) {
       return true;
     }
   }
